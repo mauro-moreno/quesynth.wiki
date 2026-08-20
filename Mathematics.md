@@ -112,4 +112,4 @@ That last one is worth stating because it is **not** the usual triplet conventio
 
 ---
 
-← [The panel](The-Panel) · [How parameters are stored](Parameter-Storage) →
+← [MIDI control](MIDI-Control) · [How parameters are stored](Parameter-Storage) →

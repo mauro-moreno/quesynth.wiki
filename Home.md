@@ -53,6 +53,8 @@ Everything left of the amplifier runs **once per voice, per unison voice**. A th
 - **[Getting started](Getting-Started)** — Running it in a browser and as a VST3 plugin.
 - **[Synthesis theory](Synthesis-Theory)** — Subtractive synthesis, aliasing, resonance and modulation — as this instrument implements them.
 - **[The panel](The-Panel)** — Every control, section by section.
+- **[Banks and patches](Banks-And-Patches)** — The hundred and twenty-eight slots, the browser, the formats it reads, and where your sounds are kept.
+- **[MIDI control](MIDI-Control)** — Program changes, bank select, the Sound Controllers, and assigning your own.
 - **[The mathematics](Mathematics)** — The formulas the DSP actually uses, and why each is shaped the way it is.
 - **[How parameters are stored](Parameter-Storage)** — Positional versus display-keyed values, and how a patch quietly becomes the wrong patch.
 - **[Patch archetypes](Patch-Archetypes)** — The sixteen factory patches, and how to build each archetype yourself.

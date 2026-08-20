@@ -1,5 +1,11 @@
 # The panel
 
+### The strip
+
+Along the foot: the arrows step through the bank, the name opens the patch browser, **WRITE** puts the sound you have into a slot, **CONFIG** is the controllers and the manual, and **VOL** is the master volume — which is deliberately not a patch parameter, since nothing in the `.sy1` format carries one.
+
+[Banks and patches](Banks-And-Patches) covers the browser, the formats it reads and where everything is kept. [MIDI control](MIDI-Control) covers what a controller does and how to change it.
+
 ### Oscillators
 
 **Oscillator 1** — sine, sawtooth, pulse, triangle.
@@ -73,4 +79,4 @@ The effect unit is the least documented part of the original: the English readme
 
 ---
 
-← [Synthesis theory](Synthesis-Theory) · [The mathematics](Mathematics) →
+← [Synthesis theory](Synthesis-Theory) · [Banks and patches](Banks-And-Patches) →
