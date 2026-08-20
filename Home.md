@@ -1,5 +1,7 @@
 # Quesynth
 
+*keh-SINTH* — from **queso**, Spanish for cheese.
+
 A Synth1-compatible subtractive synthesiser written in [Odin](https://odin-lang.org), validated by null-testing against the original plugin.
 
 > **Read this first.** Synth1 is battle-tested software with two decades of use behind it. Quesynth is an experiment: a study in rebuilding an instrument from measurement rather than from documentation. If you want to *make music*, use Synth1. If you want to know how a synthesiser works from the inside, read on.
