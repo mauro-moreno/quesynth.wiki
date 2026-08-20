@@ -1,6 +1,6 @@
 # Quesynth
 
-*keh-SINTH* — from **queso**, Spanish for cheese.
+*keh-SINTH*
 
 A Synth1-compatible subtractive synthesiser written in [Odin](https://odin-lang.org), validated by null-testing against the original plugin.
 
