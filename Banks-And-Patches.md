@@ -1,10 +1,13 @@
-# Banks and patches
+# Banks and Patches
 
-A bank is a hundred and twenty-eight slots. Always, however few of them hold a sound.
+A bank always contains 128 numbered slots, matching the range of a MIDI Program
+Change message. This fixed address space keeps program numbers stable for DAW
+automation, sequencers, controllers, and set lists.
 
-That number is not decoration. MIDI's Program Change message carries 0–127, so a fixed row of slots is what makes a patch addressable by *number* rather than only by name — "program 47" means the same thing to a set list, to a sequencer and to you. It is also what gives a new sound somewhere to go: a bank only as long as the sounds already in it has no empty slots, and so no way to grow.
-
-An empty slot is still a slot. It loads as **Init** rather than being skipped, because skipping would make the empty ones invisible to the ‹ › arrows and leave no way to arrive at one in order to save into it.
+An empty slot remains addressable. In the browser it loads the **Init** sound and
+remains available to previous/next navigation, so it can be selected as a write
+destination. Plugin Program Change behavior for empty slots is documented in
+[MIDI control](MIDI-Control#program-and-bank-selection).
 
 ---
 
@@ -44,19 +47,21 @@ And along the foot:
 
 ## Writing a sound into a slot
 
-**WRITE** opens the browser in a different mode, and the difference is the whole reason there are two.
+Select **WRITE** to enter write mode. In normal browser mode, selecting a slot
+loads it. In write mode, selecting a slot chooses the destination without loading
+it; this preserves the sound currently being edited.
 
-In the browser, clicking a slot **loads** it. In write mode, clicking a slot **chooses a destination and loads nothing**. That has to be so: the sound being written is the one currently in the engine, so a browser that loaded on click would overwrite it the moment you went looking for somewhere to put it — you would arrive at the slot having already lost what you came to save. It is why hardware has a Write button rather than a Save item in a menu.
+Review the proposed patch name before confirming. The name describes the current
+sound, not the sound previously stored in the destination. The destination is
+shown in amber and may differ from the currently loaded slot.
 
-The name offered is the **sound's**, not the slot's. The other way round is a trap: aim at a slot holding "Strings", write an organ into it without reading the field, and the bank now has an organ called Strings.
-
-The destination is marked in amber, distinct from the slot you are playing. In write mode those are not the same thing and confusing them is how a patch gets overwritten.
+> **Caution:** Writing replaces the selected destination slot.
 
 ---
 
 ## What it reads
 
-Four shapes, because a Synth1 bank exists as all of them:
+Five input forms are supported:
 
 | | |
 |---|---|
@@ -74,14 +79,19 @@ An archive of archives is **listed, not read**. Opening all of them would be ele
 
 ## Where things are kept
 
-Three builds, three answers, and the difference is not arbitrary: it follows who owns the persisting.
+Persistence follows the ownership model of each host.
 
 ### In a browser
 
-Local storage, and only two things:
+The browser uses local storage for four items:
 
-- **the current sound** — always. It is what you were in the middle of, and losing it to a page reload is the one thing that actually costs work.
-- **the factory bank** — because it is the bank that ships with the page, and so the one anybody experimenting writes into.
+- **Current sound** — restored after a page reload.
+- **Factory bank working copy** — retains sounds written into the supplied bank.
+- **MIDI desk map** — retains assignments created through **CONFIG**.
+- **Master volume** — restores the browser output level.
+
+Clearing site data removes these values. Export a bank before clearing browser
+storage or moving work to another browser profile.
 
 Banks you opened from a file are not kept. They are already on disk, under their own names.
 
@@ -95,7 +105,9 @@ The **bank** is a file, because nothing in either plugin format saves one. A ban
 %LOCALAPPDATA%\Quesynth\user-bank.json
 ```
 
-One file, shared by both formats. That is a decision: a sound written into slot 40 from a VST3 should be in slot 40 in the CLAP, because that is what a slot number is supposed to mean. The cost is that two instances saving at the same moment is last-writer-wins, which is worth stating and is not worth a lock — writing a patch is something a person does, one at a time.
+VST3 and CLAP share this file so a slot written in one format appears in the
+other. Concurrent writes use last-writer-wins behavior; avoid writing a bank from
+multiple plugin instances at the same time.
 
 ### What gets written, and when
 
@@ -105,7 +117,7 @@ Writing to the file is a separate question with a different answer:
 
 - Writing a patch into **your own bank** saves it.
 - Opening somebody else's bank does **not**. Browsing a `.zip` should not overwrite what you had.
-- **KEEP** is how you say "this one is mine now" — the sentence that was missing, and the obvious thing to want after picking one bank out of a hundred and seventy-five.
+- **KEEP** designates the open bank as the persistent user bank.
 
 If the file is missing or unreadable, the bank compiled into the plugin is used and the file is left alone — refusing to start an instrument over a convenience file would be worse than forgetting.
 
