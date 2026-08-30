@@ -1,63 +1,73 @@
-# Quesynth
+# Quesynth User Manual
 
-*keh-SINTH*
+Quesynth is a polyphonic virtual-analogue synthesizer written in
+[Odin](https://odin-lang.org). It provides a measured recreation of the Synth1
+parameter model and imports Synth1 `.sy1` patches. The HTML instrument interface
+is shared by VST3, CLAP, and WebAssembly; a console standalone host provides
+direct WASAPI/WinMM operation.
 
-A Synth1-compatible subtractive synthesiser written in [Odin](https://odin-lang.org), validated by null-testing against the original plugin.
+**[Launch the browser instrument](https://mauro-moreno.github.io/quesynth/)**
 
-> **Read this first.** Synth1 is battle-tested software with two decades of use behind it. Quesynth is an experiment: a study in rebuilding an instrument from measurement rather than from documentation. If you want to *make music*, use Synth1. If you want to know how a synthesiser works from the inside, read on.
+> **Project status:** Quesynth is experimental software and an independent
+> compatibility study. It is not affiliated with or endorsed by the Synth1
+> author. Confirm compatibility before using it in a critical production session.
 
-**Try it in a browser:** https://mauro-moreno.github.io/quesynth/
+## Instrument at a glance
 
----
+| Section | Capabilities |
+|---|---|
+| Sound sources | Two oscillators, sub oscillator, FM, ring modulation, and hard sync |
+| Filter | State-variable and four-pole ladder responses, resonance, tracking, and saturation |
+| Modulation | Amplitude, filter, and modulation envelopes; two tempo-synchronizable LFOs |
+| Performance | Polyphonic and monophonic modes, portamento, unison, arpeggiator, and MIDI control |
+| Effects | Parametric EQ, ten effect types, stereo delay, and chorus |
+| Sound management | 128-slot banks, patch writing, Synth1 import, and Quesynth JSON export |
 
-## What it is
+## Signal path
 
-Quesynth is a polyphonic subtractive synthesiser with:
-
-- **2 oscillators** plus a sub oscillator, with FM, ring modulation and hard sync between them
-- **A state-variable filter** — five types, at 12 or 24 dB per octave, with saturation
-- **Three envelopes** — amplitude, filter, and a free modulation envelope
-- **Two LFOs**, tempo-syncable, with six waveforms each
-- **Unison** of 2 to 8 voices per note, with detune, pan spread and phase spread
-- **An arpeggiator** with 19 rhythmic divisions
-- **Effects** — delay, chorus, a parametric equaliser, and a ten-type effect unit
-- **99 parameters**, each one mapped to the reference plugin's own by measurement
-
-It loads Synth1's `.sy1` patches and `.zip` banks directly, and has its own JSON format for both.
-
----
-
-## The signal path
-
-```
-                 ┌──────────┐
-   note ────────▶│  osc 1   │──┐   FM / ring / sync couple the two
-                 └──────────┘  │
-                 ┌──────────┐  ├──▶ mix ──▶ filter ──▶ amplifier ──▶ effects ──▶ out
-                 │  osc 2   │──┘             ▲            ▲
-                 └──────────┘                │            │
-                 ┌──────────┐                │            │
-                 │   sub    │────────────────┘            │
-                 └──────────┘                │            │
-                                        filter env    amp env
-                                             ▲            ▲
-                            LFO 1 · LFO 2 · mod env ──────┘
+```text
+OSC 1 ─┐
+OSC 2 ─┼─ coupling and mix ─ filter ─ amplifier ─ EQ ─ effect ─ delay ─ chorus ─ output
+SUB   ─┘                              ▲          ▲
+                              filter envelope   amplitude envelope
+                                     ▲
+                              LFO 1 · LFO 2 · modulation envelope
 ```
 
-Everything left of the amplifier runs **once per voice, per unison voice**. A three-note chord in 4-voice unison is twenty-four oscillators plus twelve sub oscillators, each with its own filter. Effects run once, on the summed output.
+Each active note owns its envelopes and note-level modulation. Every unison layer
+has its own oscillator set and filter state. The stereo effects chain runs after
+all active voices have been mixed.
 
----
+## Recommended reading paths
 
-## The rest of the manual
+### First-time users
 
-- **[Getting started](Getting-Started)** — Running it in a browser and as a VST3 plugin.
-- **[Synthesis theory](Synthesis-Theory)** — Subtractive synthesis, aliasing, resonance and modulation — as this instrument implements them.
-- **[The panel](The-Panel)** — Every control, section by section.
-- **[Banks and patches](Banks-And-Patches)** — The hundred and twenty-eight slots, the browser, the formats it reads, and where your sounds are kept.
-- **[MIDI control](MIDI-Control)** — Program changes, bank select, the Sound Controllers, and assigning your own.
-- **[The mathematics](Mathematics)** — The formulas the DSP actually uses, and why each is shaped the way it is.
-- **[How parameters are stored](Parameter-Storage)** — Positional versus display-keyed values, and how a patch quietly becomes the wrong patch.
-- **[Patch archetypes](Patch-Archetypes)** — The sixteen factory patches, and how to build each archetype yourself.
-- **[Patch and bank formats](Patch-Formats)** — The .sy1 format Synth1 writes, and Quesynth's own JSON.
-- **[Architecture](Architecture)** — The three layers, and how one panel serves every host.
-- **[How any of this is known to be right](Verification)** — Null testing against the original, and three metrics that were wrong before they were right.
+1. [Getting started](Getting-Started)
+2. [The panel](The-Panel)
+3. [Banks and patches](Banks-And-Patches)
+4. [MIDI control](MIDI-Control)
+
+### Sound designers
+
+1. [Synthesis theory](Synthesis-Theory)
+2. [Patch archetypes](Patch-Archetypes)
+3. [The mathematics](Mathematics)
+
+### Developers and researchers
+
+1. [Architecture](Architecture)
+2. [Parameter storage](Parameter-Storage)
+3. [Patch and bank formats](Patch-Formats)
+4. [Verification](Verification)
+
+## Manual conventions
+
+- **Stored value** refers to the integer representation used by a patch file.
+- **Display value** refers to the musical or engineering unit shown by the panel.
+- Mathematical expressions use normalized audio amplitude unless another unit is stated.
+- `f_s` denotes sample rate and `n` denotes a discrete sample index.
+- Statements labeled as measured behavior come from controlled comparison with
+  the reference plugin; implementation equations describe Quesynth itself.
+
+The manual describes current behavior. Engineering history and detailed
+measurement records remain in the repository's `docs/` directory.
