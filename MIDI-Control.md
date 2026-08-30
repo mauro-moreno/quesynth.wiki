@@ -1,86 +1,74 @@
-# MIDI control
+# MIDI Control
 
-There is a standard for most of this, and where there is one it is followed rather than invented.
+MIDI behavior depends on the host format. Browser, CLAP, VST3, and standalone
+builds receive controllers through different protocols, so a mapping available in
+one target may not be available in another.
 
-Everything below works in the browser, in the VST3 and in the CLAP — but by three different routes, because the two plugin formats do not deliver these messages the way a browser does, or the same way as each other. That is described at the end.
+## Host support matrix
 
----
+| Capability | Browser | CLAP | VST3 | Standalone |
+|---|---:|---:|---:|---:|
+| Note on/off | Yes | Yes | Yes | Yes |
+| Pitch bend | Yes | Yes | No dedicated mapping | Yes |
+| Program Change | Yes | Yes | Via VST3 program parameter | No |
+| Bank Select CC 0/32 | Yes | Bank 0 only | No | No |
+| Patch CC assignments (parameters 86–89) | Yes | Yes | No raw CC path | Yes |
+| Configurable panel/desk mapping | Yes | No | No | No |
+| Fixed VST3 Sound Controllers | Not required | No | Yes | No |
+| CC 7 master volume | Yes | Not plugin master | No | No |
 
-## Fixed by the specification
+## Notes and pitch bend
 
-These are not assignable. They are what the specification says these messages mean, and a controller that sends them expects them to work.
+All builds accept MIDI note-on and note-off. The browser, CLAP, and standalone
+builds also pass pitch bend to the engine, using the bend range stored in the
+patch. The current VST3 adapter does not expose a dedicated pitch-bend mapping.
 
-| | |
-|---|---|
-| **Program Change** | selects a patch, 0–127 — one per slot |
-| **CC 0** and **CC 32** | Bank Select, coarse and fine |
-| **CC 1** | modulation wheel |
-| **CC 7** | master volume |
-| **Pitch bend** | pitch, over the bend range set in the Master section |
+## Program and bank selection
 
-Program Change is the reason a bank holds a hundred and twenty-eight slots, and the reason an empty slot is still a slot: program 47 has to select *something*, and the same something every time. See [Banks and patches](Banks-And-Patches).
+A bank contains 128 slots because MIDI Program Change addresses programs 0–127.
+Behavior for an empty slot differs by host:
 
-Bank Select is particular about order, and the order is the specification's: the pair of controllers sets a **pending** bank and does nothing else. The Program Change that follows is what acts on it, and the bank is `MSB × 128 + LSB`. A bank select on its own changes nothing.
+- **Browser:** loads the Init sound.
+- **CLAP:** leaves the current sound unchanged.
+- **VST3:** records the requested program index but retains the current sound.
+- **Standalone:** does not implement Program Change.
 
-> The plugins hold one bank, so a Bank Select for any other is remembered and then ignored. Silently playing the wrong sound is worse than playing none.
+In the browser, CC 0 (MSB) and CC 32 (LSB) establish a pending bank number. The
+next Program Change selects the program from that bank. The combined number is
 
----
+```text
+bank = 128 · MSB + LSB
+```
 
-## The Sound Controllers
+CLAP accepts the same messages but currently exposes only bank 0. VST3 and the
+standalone host do not implement MIDI Bank Select.
 
-The MIDI 1.0 controller assignments name a handful of controllers for exactly the things a synthesiser has. These are the numbers a hardware controller's knobs send when it is set to "filter" and "envelope", so honouring them means a keyboard works on being plugged in rather than after being taught:
+## Browser controller mapping
 
-| | | |
-|---|---|---|
-| **CC 71** | Timbre / Harmonic Content | filter resonance |
-| **CC 72** | Release Time | amplifier release |
-| **CC 73** | Attack Time | amplifier attack |
-| **CC 74** | Brightness | filter cutoff |
-| **CC 75** | Decay Time | amplifier decay |
-| **CC 93** | Effects 3 Depth | chorus level |
-| **CC 10** | Pan | pan |
+The browser receives raw Web MIDI messages. Its configurable controller map can
+assign incoming CC messages to panel parameters. Open **CONFIG** to manage it:
 
-Those are the defaults. Every one of them can be changed, and any other controller can be assigned.
+- **Learn:** select a row, then move the required hardware control.
+- **Remove:** clear the selected assignment.
+- **Add assignment:** create another mapping row.
+- **Standard:** restore the standard Sound Controller assignments.
 
----
+The browser stores these desk-level assignments in local storage. They are not
+part of patch data. CC 1 updates modulation-wheel state, and CC 7 controls browser
+master volume.
 
-## Configure
+## Patch controller assignments
 
-**CONFIG** in the strip. The fixed assignments above are shown and not offered for editing; the rest is yours.
+Patch parameters 86–89 define two CC sources and their destinations. These
+assignments travel with the patch and are distinct from the browser's configurable
+desk map. Raw CC messages reach this patch routing in the browser, CLAP, and
+standalone builds.
 
-- **Learn** — press it on a row, then move a controller. That controller takes the row.
-- **Remove** — unbind one.
-- **Add an assignment** — the first controller that is neither taken nor spoken for.
-- **Standard** — back to the specification's own assignments.
+## VST3 controller mapping
 
-A binding here drives the parameter the way turning its knob does, and it is deliberately **not** the engine's own controller assignment. Parameters 86 to 89 route two controllers of the patch's choosing, and those are patch data — saved and loaded with the sound. A controller is part of the desk, not part of the patch: it should not change when the patch does.
+VST3 hosts translate MIDI controllers to plugin parameters through `IMidiMapping`.
+Quesynth currently publishes the following fixed mappings:
 
-In the browser the assignments are remembered in local storage.
-
----
-
-## How each build receives them
-
-Worth knowing, because the differences are not small and they explain what works where.
-
-### The browser
-
-Web MIDI, straight into the panel. Every message arrives as it was sent.
-
-Audio cannot start until you touch the page — every browser requires a gesture first — and on iOS specifically the gesture has to be one WebKit counts: `touchend`, `click` or `keydown`. A `touchstart`, and the `pointerdown` derived from it, does not grant it.
-
-### CLAP
-
-Raw MIDI, read directly. A controller goes to the engine, where the patch's own two assignments route it; nothing is swallowed on the way, because which controllers matter is the patch's decision.
-
-### VST3
-
-VST3 has **no event for a controller message at all**, and none for a Program Change either.
-
-For controllers, a host asks `IMidiMapping` — once — which parameter each controller moves, and from then on a controller arrives as an ordinary parameter change: automatable, drawn on a lane, saved with the project. A plugin that does not implement it never hears a controller.
-
-For programs, a host converts the message into a change to a parameter carrying `kIsProgramChange`. And that flag is not enough on its own: what a host looks for first is a **unit owning a program list**, through `IUnitInfo`. With no list there is nothing to change to, so the message is never routed — and nothing anywhere says why. Both Ableton and Bitwig ignored program changes entirely until the list existed.
-
----
-
-← [Banks and patches](Banks-And-Patches) · [The mathematics](Mathematics) →
+| MIDI CC | Standard name | Quesynth parameter |
+|---:|---|---|
+| 10 | Pan | Amplifier pan |
