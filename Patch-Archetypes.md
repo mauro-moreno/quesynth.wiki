@@ -1,4 +1,4 @@
-# Patch archetypes
+# Patch Archetypes
 
 The factory bank is sixteen patches, each built to demonstrate one part of the instrument. They are deliberately plain — this is a reference set, not a sound library.
 
@@ -23,7 +23,7 @@ Every patch is levelled to within about a decibel of **−22 dBFS**, measured ov
 | **Phaser Pad** | the effect unit, on one of its four phasers |
 | **Ladder Lead** | the ladder filter driven into its saturation |
 
-### The archetypes, and how to build them
+## Building the archetypes
 
 **Pad / Strings — sustained, wide.** Slow attack, high sustain, long release. Width comes from *detuning against yourself*: unison voices spread a few cents apart, or two oscillators slightly out of tune. Beating between near-identical pitches is what the ear hears as "lush".
 
@@ -31,7 +31,9 @@ The trap: width stages multiply. Four unison voices of two detuned saws, opened 
 
 **Bass — short, dark, mono-ish.** A fast filter envelope with a low sustain gives the initial thump; the sub oscillator supplies weight the fundamental alone cannot. Keep it dry: reverb and delay on a bass patch blur the attack that makes it read as a bass at all.
 
-**Pluck — decay only.** No sustain. The whole patch is attack and decay on both the amplitude and the filter. Heavy keyboard tracking makes high notes shorter and brighter, which is what plucked strings actually do.
+**Pluck — decay only.** Use no sustain and short amplitude and filter decays.
+Keyboard tracking can preserve or increase brightness on high notes; envelope
+times remain unchanged across the keyboard.
 
 **Lead — cutting, monophonic.** Portamento between notes, one strong oscillator, resonance high enough to give a formant peak. Delay for space, but keep the dry signal dominant or it stops sounding like one instrument.
 
@@ -48,7 +50,10 @@ Bells also want a fast attack and a long, smooth decay with no sustain.
 
 **Sweep / texture — the modulation is the patch.** A band pass on noise with an LFO on the cutoff. Worth knowing before you build one: a band pass costs about **25 dB** against the same patch through a low pass, because noise spread across the spectrum loses most of its energy to a narrow window. That is what a band pass is *for*, but it means the level has to be made back somewhere — after the filter, not before it.
 
-**Distorted / driven — gain staging matters.** The single most useful thing to understand here: **the amplifier is downstream of the filter.** If a patch distorts because its filter envelope is driving a resonant filter across its whole range, turning down the amplifier makes it quieter and *exactly as distorted*. Fix distortion where it is made.
+**Distorted / driven — gain staging matters.** The amplifier is downstream of
+the filter. If a resonant filter produces unwanted distortion, reducing amplifier
+gain lowers the result but does not remove the upstream nonlinearity. Correct the
+level or drive at the stage where distortion is generated.
 
 ---
 
